@@ -20,16 +20,17 @@ const artworks = Object.entries(
   .sort(([first], [second]) => first.localeCompare(second))
   .map(([, image], index) => ({
     id: index + 1,
-    title: `Untitled No. ${String(index + 1).padStart(2, '0')}`,
+    title: index === 0 ? 'Mugisha — The Place Where I Feel Alive' : `Untitled No. ${String(index + 1).padStart(2, '0')}`,
     image,
     category: categoryById.get(index + 1) ?? 'Gallery stories',
-    alt: `Artwork ${index + 1} from the Lampstand Gallery collection`,
+    alt: index === 0 ? 'Painting of Mugisha in the Bigogwe landscape' : `Artwork ${index + 1} from the Lampstand Gallery collection`,
   }))
 
 function App() {
   const [query, setQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('All works')
   const [activeArtwork, setActiveArtwork] = useState(null)
+  const [heroStoryOpen, setHeroStoryOpen] = useState(false)
   const [visibleLimit, setVisibleLimit] = useState(6)
 
   function selectCategory(category) {
@@ -52,21 +53,24 @@ function App() {
   }, [activeCategory, query])
 
   useEffect(() => {
-    if (!activeArtwork) return undefined
+    if (!activeArtwork && !heroStoryOpen) return undefined
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape') setActiveArtwork(null)
-      if (event.key === 'ArrowRight') {
+      if (event.key === 'Escape') {
+        setActiveArtwork(null)
+        setHeroStoryOpen(false)
+      }
+      if (activeArtwork && event.key === 'ArrowRight') {
         setActiveArtwork((current) => artworks[current.id % artworks.length])
       }
-      if (event.key === 'ArrowLeft') {
+      if (activeArtwork && event.key === 'ArrowLeft') {
         setActiveArtwork((current) => artworks[(current.id - 2 + artworks.length) % artworks.length])
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [activeArtwork])
+  }, [activeArtwork, heroStoryOpen])
 
   return (
     <div className="site-shell">
@@ -87,20 +91,20 @@ function App() {
       <main id="top">
         <section className="intro" aria-labelledby="page-title">
           <div className="intro-copy">
-            <p className="eyebrow"><span className="eyebrow-line" /> An independent art collection</p>
-            <h1 id="page-title">Art that makes<br /><em>room to feel.</em></h1>
-            <p className="intro-description">Art, stories and creativity in the service of peace and nature.</p>
-            <a className="text-link" href="#collection">Discover the collection <span aria-hidden="true">↓</span></a>
+            <p className="eyebrow"><span className="eyebrow-line" /> Bigogwe, Rwanda</p>
+            <h1 id="page-title">Mugisha —<br /><em>The Place<br />Where I Feel Alive</em></h1>
+            <p className="intro-description">A boy’s words about nature, belonging and the true meaning of a good life.</p>
+            <button className="hero-story-link" type="button" onClick={() => setHeroStoryOpen(true)}>Discover the story <span aria-hidden="true">↓</span></button>
           </div>
           {artworks[0] && (
             <button
               className="feature-artwork"
               type="button"
-              onClick={() => setActiveArtwork(artworks[0])}
-              aria-label={`View ${artworks[0].title}`}
+              onClick={() => setHeroStoryOpen(true)}
+              aria-label="Read the story of Mugisha — The Place Where I Feel Alive"
             >
-              <img src={artworks[0].image} alt={artworks[0].alt} />
-              <span className="feature-caption"><span>From the collection</span><strong>{artworks[0].title}</strong></span>
+              <img src={artworks[0].image} alt="A boy standing in a painted green mountain landscape" />
+              <span className="feature-caption"><span>Featured story</span><strong>Mugisha — The Place Where I Feel Alive</strong></span>
               <span className="feature-number" aria-hidden="true">01</span>
             </button>
           )}
@@ -252,6 +256,31 @@ function App() {
               <button type="button" onClick={() => setActiveArtwork(artworks[activeArtwork.id % artworks.length])}>Next →</button>
             </div>
           </div>
+        </div>
+      )}
+
+      {heroStoryOpen && artworks[0] && (
+        <div className="hero-story-overlay" role="presentation" onClick={() => setHeroStoryOpen(false)}>
+          <article className="hero-story" role="dialog" aria-modal="true" aria-labelledby="hero-story-title" onClick={(event) => event.stopPropagation()}>
+            <button className="hero-story-close" type="button" onClick={() => setHeroStoryOpen(false)} aria-label="Close Mugisha story">×</button>
+            <div className="hero-story-image">
+              <img src={artworks[0].image} alt="Mugisha standing in a painted Bigogwe mountain landscape" />
+              <p>Bigogwe, Rwanda</p>
+            </div>
+            <div className="hero-story-copy">
+              <p className="eyebrow"><span className="eyebrow-line" /> A story from the collection</p>
+              <h2 id="hero-story-title">Mugisha —<br /><em>The Place Where I Feel Alive</em></h2>
+              <p>Mugisha was fascinated by our photographs. What began as a simple conversation became a lesson we did not expect.</p>
+              <p>He told us he would give anything to protect the farm from destruction. When we asked him why, his answer was simple:</p>
+              <blockquote>“When I am in nature, I feel like this is the only place on Earth where I am truly alive.”</blockquote>
+              <p>He had an aunt in Kigali, but the noise, crowded streets and suffocating air of the city had made him dislike it.</p>
+              <p>For Mugisha, the countryside was not somewhere he had to escape from. It was somewhere he belonged.</p>
+              <p>Perhaps we often misunderstand what it means to have a better life. We build bigger towns, wider roads and taller buildings, yet sometimes forget to protect the places that give us peace.</p>
+              <p>Mugisha reminded us that nature is not just land to develop or resources to consume. It is a home, a source of belonging, and for some people, the very reason they feel alive.</p>
+              <blockquote className="hero-story-reflection">“Maybe the question is not how far we can go in transforming nature, but how much of it we can preserve without losing ourselves.”</blockquote>
+              <button type="button" className="hero-story-return" onClick={() => setHeroStoryOpen(false)}>Return to the gallery <span aria-hidden="true">↑</span></button>
+            </div>
+          </article>
         </div>
       )}
     </div>
