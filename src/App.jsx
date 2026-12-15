@@ -91,20 +91,20 @@ function App() {
       <main id="top">
         <section className="intro" aria-labelledby="page-title">
           <div className="intro-copy">
-            <p className="eyebrow"><span className="eyebrow-line" /> Bigogwe, Rwanda</p>
-            <h1 id="page-title">Mugisha —<br /><em>The Place<br />Where I Feel Alive</em></h1>
-            <p className="intro-description">A boy’s words about nature, belonging and the true meaning of a good life.</p>
-            <button className="hero-story-link" type="button" onClick={() => setHeroStoryOpen(true)}>Discover the story <span aria-hidden="true">↓</span></button>
+            <p className="eyebrow"><span className="eyebrow-line" /> Lampstand Gallery</p>
+            <h1 id="page-title">Art That Holds<br /><em>Our Stories<br />and Our World</em></h1>
+            <p className="intro-description">Photography, painting and sculpture from voices that invite us to see, feel and connect.</p>
+            <button className="hero-story-link" type="button" onClick={() => setHeroStoryOpen(true)}>Read a story from Bigogwe <span aria-hidden="true">↓</span></button>
           </div>
           {artworks[0] && (
             <button
               className="feature-artwork"
               type="button"
               onClick={() => setHeroStoryOpen(true)}
-              aria-label="Read the story of Mugisha — The Place Where I Feel Alive"
+              aria-label="Open the Mugisha story from Bigogwe"
             >
               <img src={artworks[0].image} alt="A boy standing in a painted green mountain landscape" />
-              <span className="feature-caption"><span>Featured story</span><strong>Mugisha — The Place Where I Feel Alive</strong></span>
+              <span className="feature-caption"><span>Story from Bigogwe</span><strong>A moment of belonging</strong></span>
               <span className="feature-number" aria-hidden="true">01</span>
             </button>
           )}
